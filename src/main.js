@@ -1,11 +1,10 @@
-import { BODIES, byId, PLANET_IDS, EARTH_G } from './data.js';
+import { byId, PLANET_IDS, ALL_IDS, EARTH_G, AU_KM, C_KMS } from './data.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const NF = (d = 0, min = d) => new Intl.NumberFormat('ar-u-nu-latn', { maximumFractionDigits: d, minimumFractionDigits: min });
 const fmt = (n, d = 0, min) => NF(d, min ?? 0).format(n);
 const portrait = (id) => `assets/img/planets/${id}.webp`;
-const ALL_IDS = ['sun', 'mercury', 'venus', 'earth', 'moon', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'];
 const RING_K = 2.3; // صورة زحل تشمل الحلقات: عرضها ≈ 2.3 × قطر الكوكب
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -206,14 +205,17 @@ function onTime(ms) {
 }
 
 // ── الأدوات (نوافذ) ──
-const tools = { compare: $('#tool-compare'), weight: $('#tool-weight') };
+const tools = { compare: $('#tool-compare'), weight: $('#tool-weight'), age: $('#tool-age'), tools: $('#tool-tools') };
 function openTool(name) {
   const dlg = tools[name];
   if (!dlg) return;
   if (name === 'compare') renderCompare();
   if (name === 'weight') renderWeight();
+  if (name === 'age') renderAge();
+  for (const d of Object.values(tools)) if (d !== dlg && d.open) d.close();
   if (!dlg.open) dlg.showModal();
-  $$('.nav__btn').forEach((b) => b.setAttribute('aria-current', String(b.dataset.tool === name)));
+  const navName = name !== 'tools' && matchMedia('(max-width: 959px)').matches ? 'tools' : name;
+  $$('.nav__btn').forEach((b) => b.setAttribute('aria-current', String(b.dataset.tool === navName)));
   history.replaceState(null, '', `#${name}`);
 }
 for (const [name, dlg] of Object.entries(tools)) {
@@ -229,6 +231,16 @@ $$('.nav__btn').forEach((b) => b.addEventListener('click', () => {
   if (t === 'atlas') { Object.values(tools).forEach((d) => d.open && d.close()); if (current) closeCard(); }
   else openTool(t);
 }));
+
+$('#hub').addEventListener('click', (e) => {
+  const b = e.target.closest('.hub__item');
+  if (!b) return;
+  const go = b.dataset.go;
+  if (tools[go]) return openTool(go);
+  tools.tools.close();
+  if (go === 'real') setRealScale(true);
+  if (go === 'light') startJourney();
+});
 
 // ── مقارنة الأحجام ──
 const compareState = { a: 'earth', b: 'jupiter', sun: false };
@@ -278,7 +290,7 @@ function renderLineup() {
     const s = px(byId.sun.diameterKm);
     html += `<div class="lineup__sun" style="width:${s}px;height:${s}px;margin-inline-start:${-(s - H * 0.5)}px" title="الشمس"><span>الشمس</span></div>`;
   }
-  for (const id of PLANET_IDS) {
+  for (const id of [...PLANET_IDS, 'pluto']) {
     const b = byId[id];
     const d = Math.max(px(b.diameterKm), 1.5);
     const w = id === 'saturn' ? d * RING_K : d;
@@ -326,10 +338,161 @@ function renderWeight() {
 weightInput.addEventListener('input', () => { weightRange.value = weightInput.value; renderWeight(); });
 weightRange.addEventListener('input', () => { weightInput.value = weightRange.value; renderWeight(); });
 
+// ── صيغ العدد العربية ──
+// كلمة التمييز حسب العدد: 3–10 جمع مجرور، 11–99 مفرد منصوب، وما ينتهي بـ 00–02 مفرد
+function countAr(n, base, few, many) {
+  const m = Math.round(n) % 100;
+  if (m >= 3 && m <= 10) return `${fmt(n)} ${few}`;
+  if (m <= 2 && Math.round(n) > 2) return `${fmt(n)} ${base}`;
+  if (Math.round(n) <= 2) return `${fmt(n)} ${base}`;
+  return `${fmt(n)} ${many}`;
+}
+function fmtDur(sec) {
+  if (sec < 60) return `${fmt(sec, sec < 10 ? 1 : 0)} ث`;
+  if (sec < 3600) return `${Math.floor(sec / 60)} د ${String(Math.floor(sec % 60)).padStart(2, '0')} ث`;
+  return `${Math.floor(sec / 3600)} س ${String(Math.floor((sec % 3600) / 60)).padStart(2, '0')} د`;
+}
+
+// ── وضع الحجم الحقيقي ──
+const realBtn = $('#real-btn');
+const realNote = $('#real-note');
+const SCALE_NOTE = $('#scale-note').textContent;
+function realNoteHTML() {
+  const S = byId.sun.diameterKm;
+  const mm = (byId.earth.diameterKm / S) * 1000;
+  const dE = (byId.earth.distanceMkm * 1e6) / S;
+  const dN = (byId.neptune.distanceMkm * 1e6) / S / 1000;
+  return `<b>مقياس رسم حقيقي واحد:</b> لو كانت الشمس كرة قطرها متر واحد لكانت الأرض حبة قطرها ${fmt(mm, 1)} مم على بعد ${countAr(Math.round(dE), 'متر', 'أمتار', 'مترًا')}، ولكان نبتون على بعد ${fmt(dN, 1)} كم. اضغط اسم أي كوكب للاقتراب منه.`;
+}
+function setRealScale(on) {
+  if (!scene) return;
+  scene.setRealScale(on);
+  realBtn.setAttribute('aria-pressed', String(on));
+  document.body.classList.toggle('is-real', on);
+  realNote.innerHTML = realNoteHTML();
+  realNote.hidden = !on;
+  $('#scale-note').textContent = on ? 'الأحجام والمسافات بمقياس رسم حقيقي واحد · المواقع محسوبة لتاريخ المحاكاة' : SCALE_NOTE;
+}
+realBtn.addEventListener('click', () => setRealScale(!scene.realScale));
+
+// ── رحلة الضوء ──
+const J = { on: false, k: 300, elapsed: 0, raf: 0, last: 0, targets: [], wasPaused: false, lastText: '' };
+const journeyEl = $('#journey');
+function startJourney() {
+  if (!scene) return;
+  Object.values(tools).forEach((d) => d.open && d.close());
+  if (current) closeCard(); else scene.home();
+  if (!J.on) { J.wasPaused = scene.paused; togglePause(true); }
+  J.on = true;
+  J.elapsed = 0;
+  J.targets = [...PLANET_IDS, 'pluto']
+    .map((id) => { const au = scene.distanceAU(id); return { id, au, sec: (au * AU_KM) / C_KMS, hit: false }; })
+    .sort((a, b) => a.sec - b.sec);
+  $('#j-list').innerHTML = J.targets.map((t) => {
+    const b = byId[t.id];
+    return `<li data-id="${t.id}" style="--c:${b.color}">
+      <img src="${portrait(t.id)}" alt="" width="34" height="34" loading="lazy">
+      <div class="jrow__main">
+        <div class="jrow__top"><b>${b.nameAr}</b><span>${fmtDur(t.sec)}</span></div>
+        <div class="jrow__bar"><i></i></div>
+        <p>${fmt((t.au * AU_KM) / 1e6, 1)} مليون كم</p>
+      </div></li>`;
+  }).join('');
+  J.rows = $$('#j-list li');
+  scene.clearFlash();
+  journeyEl.hidden = false;
+  requestAnimationFrame(() => journeyEl.classList.add('is-open'));
+  document.body.classList.add('journey-on');
+  $('#light-btn').setAttribute('aria-pressed', 'true');
+  cancelAnimationFrame(J.raf);
+  J.last = performance.now();
+  J.raf = requestAnimationFrame(jTick);
+}
+function jTick(now) {
+  if (!J.on) return;
+  const dt = Math.min(0.1, (now - J.last) / 1000);
+  J.last = now;
+  const end = J.targets[J.targets.length - 1].sec;
+  J.elapsed = Math.min(end, J.elapsed + dt * J.k);
+  scene.setLightFront((J.elapsed * C_KMS) / AU_KM);
+  J.targets.forEach((t, i) => {
+    const row = J.rows[i];
+    row.style.setProperty('--p', `${Math.min(100, (J.elapsed / t.sec) * 100)}%`);
+    if (!t.hit && J.elapsed >= t.sec) {
+      t.hit = true;
+      row.classList.add('is-hit');
+      scene.flash(t.id);
+      if (!reduceMotion) row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  });
+  const txt = fmtDur(J.elapsed);
+  if (txt !== J.lastText) { J.lastText = txt; $('#j-elapsed').textContent = txt; }
+  if (J.elapsed < end) J.raf = requestAnimationFrame(jTick);
+  else journeyEl.classList.add('is-done');
+}
+function endJourney() {
+  if (!J.on) return;
+  J.on = false;
+  cancelAnimationFrame(J.raf);
+  scene.setLightFront(null);
+  scene.clearFlash();
+  journeyEl.classList.remove('is-open', 'is-done');
+  setTimeout(() => { if (!J.on) journeyEl.hidden = true; }, 350);
+  document.body.classList.remove('journey-on');
+  $('#light-btn').setAttribute('aria-pressed', 'false');
+  togglePause(J.wasPaused);
+}
+$('#light-btn').addEventListener('click', () => (J.on ? endJourney() : startJourney()));
+$('#j-close').addEventListener('click', endJourney);
+$('#j-restart').addEventListener('click', () => { journeyEl.classList.remove('is-done'); startJourney(); });
+$('#j-speeds').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  J.k = +b.dataset.k;
+  $$('#j-speeds button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+});
+
+// ── عمرك على الكواكب ──
+const ageInput = $('#age-date');
+ageInput.max = new Date().toISOString().slice(0, 10);
+ageInput.value = localStorage.getItem('atlas.birth') || '2000-01-01';
+ageInput.addEventListener('input', () => renderAge());
+function renderAge() {
+  const v = ageInput.value;
+  const birth = v ? Date.parse(`${v}T00:00:00`) : NaN;
+  const now = Date.now();
+  if (!Number.isFinite(birth) || birth > now) {
+    $('#age-earth').textContent = '';
+    $('#age-list').innerHTML = '<li class="alist__empty">اختر تاريخ ميلاد صحيحًا لا يتجاوز اليوم.</li>';
+    return;
+  }
+  localStorage.setItem('atlas.birth', v);
+  const days = (now - birth) / 86400000;
+  $('#age-earth').innerHTML = `عشت حتى اليوم <b>${countAr(Math.floor(days), 'يوم', 'أيام', 'يومًا')}</b> على الأرض.`;
+  $('#age-list').innerHTML = [...PLANET_IDS, 'pluto'].map((id) => {
+    const b = byId[id];
+    const age = days / b.yearDays;
+    const n = Math.floor(age) + 1;
+    const next = birth + n * b.yearDays * 86400000;
+    const inDays = Math.max(1, Math.ceil((next - now) / 86400000));
+    const local = (days * 24) / b.dayHours;
+    const ageBig = `${fmt(age, age < 10 ? 2 : 1)} <small>سنة</small>`;
+    const nextLabel = n === 1 ? 'تُكمل سنتك الأولى هناك' : `عيد ميلادك رقم ${fmt(n)} هناك`;
+    const inText = inDays >= 3650 ? `بعد نحو ${fmt(inDays / 365.25)} سنة` : `بعد ${daysAr(inDays)}`;
+    return `<li style="--c:${b.color}"${id === 'earth' ? ' class="is-ref"' : ''}>
+      <img src="${portrait(id)}" alt="" width="44" height="44" loading="lazy">
+      <div class="arow__main">
+        <div class="arow__top"><b>${b.nameAr}</b><output>${ageBig}</output></div>
+        <p>${nextLabel}: <span>${dateFmt.format(new Date(next))}</span> · ${inText}</p>
+        <p>عشت هناك ${countAr(Math.floor(local), 'يوم', 'أيام', 'يومًا')} محليًا</p>
+      </div></li>`;
+  }).join('');
+}
+
 // ── التوجيه عبر الرابط ──
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));
-  if (h === 'compare' || h === 'weight') openTool(h);
+  if (tools[h]) openTool(h);
   else if (byId[h]) openCard(h, { push: false });
 }
 
@@ -339,6 +502,8 @@ const loaderEl = $('#loader');
 function supportsWebGL() {
   try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; }
 }
+
+addEventListener('hashchange', route);
 
 async function boot() {
   route();
@@ -366,7 +531,7 @@ async function boot() {
 
 addEventListener('keydown', (e) => {
   if (e.target.matches('input, select, textarea')) return;
-  if (e.key === 'Escape' && current && !Object.values(tools).some((d) => d.open)) closeCard();
+  if (e.key === 'Escape' && !Object.values(tools).some((d) => d.open)) { if (current) closeCard(); else if (J.on) endJourney(); }
   if (e.key === ' ' && scene && !Object.values(tools).some((d) => d.open)) { e.preventDefault(); togglePause(); }
   if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && current) {
     // في الواجهة العربية: السهم الأيسر = التالي

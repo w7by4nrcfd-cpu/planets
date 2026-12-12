@@ -11,7 +11,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 const loader = new THREE.TextureLoader();
 const load = (n) => new Promise((r) => loader.load(`../assets/textures/2k/${n}.webp`, (t) => { t.colorSpace = THREE.SRGBColorSpace; r(t); }));
-const tilts = { mercury: 0, venus: 3, earth: 23.4, moon: 6.7, mars: 25.2, jupiter: 3.1, saturn: 26.7, uranus: 82.2, neptune: 28.3, sun: 7.25 };
+const tilts = { pluto: 0,  mercury: 0, venus: 3, earth: 23.4, moon: 6.7, mars: 25.2, jupiter: 3.1, saturn: 26.7, uranus: 82.2, neptune: 28.3, sun: 7.25 };
 window.render = async (id) => {
   const scene = new THREE.Scene();
   const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
@@ -29,7 +29,7 @@ window.render = async (id) => {
     const L = new THREE.DirectionalLight(0xfff4e6, 3.4); L.position.set(-3, 1.2, 2.6); scene.add(L);
     scene.add(new THREE.AmbientLight(0x6070a0, 0.32));
   }
-  const m = new THREE.Mesh(geo, mat); m.rotation.y = { earth: 2.2, mars: 1.0, jupiter: 0.6, moon: 0.2, mercury: 0.5 }[id] || 0; g.add(m);
+  const m = new THREE.Mesh(geo, mat); m.rotation.y = { earth: 2.2, mars: 1.0, jupiter: 0.6, moon: 0.2, mercury: 0.5, pluto: 4.6 }[id] || window.rotY || 0; g.add(m);
   if (id === 'earth') {
     const c = await load('earth-clouds'); c.colorSpace = THREE.NoColorSpace;
     const cl = new THREE.Mesh(new THREE.SphereGeometry(1.012, 128, 64), new THREE.MeshStandardMaterial({ alphaMap: c, transparent: true, opacity: 0.8, depthWrite: false }));
