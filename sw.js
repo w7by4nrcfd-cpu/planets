@@ -1,5 +1,5 @@
 // عامل الخدمة: تخزين الأصول الثابتة لتسريع الزيارات اللاحقة والعمل دون اتصال
-const VERSION = 'atlas-v2';
+const VERSION = 'atlas-v3';
 const CORE = ['./', 'index.html', 'sources.html', 'assets/css/style.css', 'assets/js/app.js', 'assets/fonts/plex-arabic-regular.woff2', 'assets/fonts/plex-arabic-semibold.woff2'];
 
 self.addEventListener('install', (e) => {

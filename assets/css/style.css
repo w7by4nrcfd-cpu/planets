@@ -406,7 +406,69 @@ body.journey-on .dock > * { pointer-events: none; }
 .alist p span { color: var(--ink-2); }
 .alist__empty { display: block !important; color: var(--ink-3); text-align: center; }
 
-.nav__btn--wide { display: none; }
+
+
+/* ── سماء الليلة ── */
+.sky__ctrl { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; }
+.sky__ctrl label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--ink-3); min-width: 0; }
+.sky__ctrl input[type="date"] { min-height: 46px; padding: 0 10px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04); font-size: 14px; font-weight: 600; color-scheme: dark; min-width: 0; width: 100%; }
+.sky__ctrl select { min-width: 0; width: 100%; font-size: 14px; }
+.sky__ctrl .pill { min-height: 46px; }
+.sky__sun { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 12px 0 0; font-size: 12.5px; color: var(--ink-3); }
+.sky__sun b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.sky__grid { display: grid; gap: 14px; margin-top: 12px; }
+.sky__chartbox { margin: 0; padding: 12px; border-radius: 22px; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--line-2); }
+.sky__chart { display: block; width: 100%; max-width: 420px; margin: 0 auto; aspect-ratio: 1; font-family: inherit; }
+.sky__chart text { font-size: 7px; fill: var(--ink); text-anchor: middle; font-weight: 500; paint-order: stroke; stroke: #070a1a; stroke-width: 2px; }
+.sky__chart .sky__card { fill: var(--gold); font-size: 7.5px; font-weight: 600; stroke: none; }
+.sky__chart .sky__moon { fill: #f1ead6; }
+.sky__time { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.sky__time input { flex: 1; }
+.sky__time output { min-width: 68px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--gold); }
+.sky__chartbox figcaption { margin-top: 6px; font-size: 11.5px; line-height: 1.7; }
+.moonbox { display: grid; grid-template-columns: 76px 1fr; gap: 14px; align-items: center; padding: 14px; border-radius: 20px; background: radial-gradient(120% 140% at 100% 0%, rgba(241, 234, 214, 0.08), rgba(255, 255, 255, 0.02)); border: 1px solid var(--line-2); }
+.moonbox__icon { width: 76px; height: 76px; filter: drop-shadow(0 0 14px rgba(241, 234, 214, 0.25)); }
+.moonbox h3 { margin: 0; font-size: 19px; line-height: 1.4; }
+.moonbox h3 small { font-size: 12.5px; color: var(--ink-3); font-weight: 500; }
+.moonbox p { margin: 2px 0 0; font-size: 13px; color: var(--ink-2); }
+.moonbox p b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.moonbox .muted { font-size: 12px; margin-top: 4px; }
+.slist { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.slist li { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: start; padding: 11px 12px; border-radius: 16px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--line-2); }
+.slist li.is-on { border-color: color-mix(in srgb, var(--c) 40%, transparent); background: color-mix(in srgb, var(--c) 7%, rgba(255, 255, 255, 0.02)); }
+.slist li.is-off { opacity: 0.6; }
+.slist img { width: 40px; height: 40px; }
+.slist b { font-size: 15px; }
+.slist p { margin: 1px 0 0; font-size: 12px; color: var(--ink-3); line-height: 1.6; }
+.slist .slist__head { font-size: 13.5px; color: var(--ink); font-weight: 500; }
+.slist li.is-off .slist__head { color: var(--ink-2); font-weight: 400; }
+
+
+/* ── الجولة واللقطة ── */
+body.touring .stools { opacity: 0 !important; pointer-events: none; }
+body.touring .stools .stool { pointer-events: none !important; }
+.stool--short { padding: 0; width: 36px; justify-content: center; }
+.stool--short span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.tour {
+  position: absolute; z-index: 45; top: calc(62px + var(--safe-t)); inset-inline: 10px; margin: 0 auto; max-width: 460px;
+  display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 8px 8px 12px 8px; padding-inline-start: 14px;
+  border-radius: 18px; background: rgba(10, 13, 26, 0.86); border: 1px solid var(--line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  overflow: hidden; animation: rise 0.4s var(--ease);
+}
+.tour[hidden] { display: none; }
+.tour__txt { display: flex; flex-direction: column; line-height: 1.35; min-width: 0; }
+.tour__txt b { font-size: 13.5px; color: var(--gold); font-weight: 600; }
+.tour__txt span { font-size: 12px; color: var(--ink-2); }
+.tour .pill { min-height: 38px; }
+.tour .icon-btn { width: 38px; height: 38px; }
+.tour__bar { position: absolute; inset: auto 0 0 0; height: 3px; background: rgba(255, 255, 255, 0.06); }
+.tour__bar i { display: block; height: 100%; width: 0; background: linear-gradient(to left, #f1dcb0, var(--gold)); }
+.tour__bar i.is-run { animation: tourbar var(--dur, 9s) linear forwards; }
+@keyframes tourbar { to { width: 100%; } }
+body.touring .card { max-height: 50svh; }
+.dlg--shot .dlg__inner { display: flex; flex-direction: column; }
+.shot__img { width: 100%; height: auto; max-height: 62svh; object-fit: contain; border-radius: 16px; border: 1px solid var(--line-2); background: #000; }
+.shot__dl { display: grid; place-items: center; text-decoration: none; }
 
 .noscript { position: fixed; inset: auto 16px 16px; padding: 14px; background: var(--glass-2); border-radius: 14px; z-index: 99; }
 
@@ -422,7 +484,9 @@ body.journey-on .dock > * { pointer-events: none; }
   .lineup { height: 240px; }
   .wlist, .alist { grid-template-columns: 1fr 1fr; }
   .hub { grid-template-columns: 1fr 1fr; }
-  .hub__item:last-child:nth-child(odd) { grid-column: span 2; }
+  .stool--short { width: auto; padding: 0 12px 0 14px; }
+  .stool--short span { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+  .sky__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
 }
 
 @media (min-width: 960px) {
@@ -448,9 +512,9 @@ body.journey-on .dock > * { pointer-events: none; }
   .card__head { padding-top: 20px; }
   .card__img { width: 100px; height: 100px; }
   body.has-card .dock { padding-inline-start: 460px; }
-  .nav__btn--wide { display: inline-flex; }
-  .nav__btn--narrow { display: none; }
   .stools { top: 104px; inset-inline: auto 24px; flex-direction: column; align-items: flex-end; }
+  .tour { top: 104px; inset-inline: auto 24px; width: 400px; }
+  body.touring .card { max-height: none; }
   body.has-card .stools { opacity: 1; }
   body.has-card .stools .stool { pointer-events: auto; }
   .real-note { top: 84px; inset-inline: 260px; font-size: 13px; }
@@ -480,6 +544,7 @@ body.journey-on .dock > * { pointer-events: none; }
   .stools { top: 58px; inset-inline: auto 8px; flex-direction: column; align-items: flex-end; }
   .top { padding-bottom: 10px; }
   .real-note { top: 58px; inset-inline: 12px 170px; }
+  .tour { top: 58px; inset-inline: auto 8px; width: 340px; }
   .journey { inset: 8px auto 8px 8px; width: 340px; max-height: none; border-radius: 22px; transform: translateX(-110%); }
   .journey.is-open { transform: none; }
 }

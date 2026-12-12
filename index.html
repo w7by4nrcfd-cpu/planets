@@ -43,13 +43,9 @@
     <nav class="nav" aria-label="التنقل الرئيسي">
       <button class="nav__btn" type="button" data-tool="atlas" aria-current="true">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.6" fill="currentColor"/><circle cx="12" cy="12" r="8.5"/><circle cx="18" cy="6" r="1.8" fill="currentColor"/></svg><span>الأطلس</span></button>
-      <button class="nav__btn nav__btn--wide" type="button" data-tool="compare" aria-current="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="14" r="4"/><circle cx="16.5" cy="11.5" r="6.5"/></svg><span>قارن الأحجام</span></button>
-      <button class="nav__btn nav__btn--wide" type="button" data-tool="weight" aria-current="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l2 12H3z"/><circle cx="12" cy="5" r="2.5"/><path d="M12 13l2.5-2"/></svg><span>كم وزنك؟</span></button>
-      <button class="nav__btn nav__btn--wide" type="button" data-tool="age" aria-current="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" fill="currentColor"/></svg><span>عمرك على الكواكب</span></button>
-      <button class="nav__btn nav__btn--narrow" type="button" data-tool="tools" aria-current="false">
+      <button class="nav__btn" type="button" data-tool="sky" aria-current="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/><path d="M17 3.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" fill="currentColor" stroke="none"/></svg><span>سماء الليلة</span></button>
+      <button class="nav__btn" type="button" data-tool="tools" aria-current="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><span>الأدوات</span></button>
       <a class="nav__btn" href="sources.html">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h6M14 4v5h5"/></svg><span>المصادر</span></a>
@@ -68,6 +64,16 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 16.5l13-13 4 4-13 13z"/><path d="M7.5 12.5l2 2M10.5 9.5l2 2M13.5 6.5l2 2"/></svg><span>الحجم الحقيقي</span></button>
       <button class="stool" id="light-btn" type="button" aria-pressed="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="2.6"/><path d="M10 12h11M10 8.2l10-2.7M10 15.8l10 2.7"/></svg><span>رحلة الضوء</span></button>
+      <button class="stool stool--short" id="tour-btn" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z" fill="currentColor"/></svg><span>جولة</span></button>
+      <button class="stool stool--short" id="shot-btn" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.3" r="3.4"/></svg><span>لقطة</span></button>
+    </div>
+    <div class="tour" id="tour" hidden role="status">
+      <div class="tour__txt"><b>جولة في المجموعة الشمسية</b><span id="tour-step"></span></div>
+      <button class="pill" id="tour-next" type="button">التالي</button>
+      <button class="icon-btn" id="tour-stop" type="button" aria-label="إيقاف الجولة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="tour__bar"><i id="tour-bar"></i></div>
     </div>
     <p class="real-note" id="real-note" role="status" hidden></p>
 
@@ -203,7 +209,54 @@
     </div>
   </dialog>
 
-  <!-- قائمة الأدوات (للجوال) -->
+  <!-- أداة: سماء الليلة -->
+  <dialog class="dlg" id="tool-sky" aria-labelledby="sky-title">
+    <div class="dlg__inner">
+      <header class="dlg__head">
+        <div><p class="eyebrow">ماذا أرى الليلة من مدينتي؟</p><h2 id="sky-title">سماء الليلة</h2></div>
+        <button class="icon-btn dlg__close" type="button" aria-label="إغلاق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </header>
+      <div class="sky__ctrl">
+        <label><span>المدينة</span><select id="sky-city"></select></label>
+        <label><span>الليلة</span><input type="date" id="sky-date"></label>
+        <button class="pill" id="sky-today" type="button">الليلة</button>
+      </div>
+      <p class="sky__sun" id="sky-sun"></p>
+      <div class="sky__grid">
+        <figure class="sky__chartbox">
+          <svg id="sky-chart" class="sky__chart" viewBox="-126 -120 252 240" role="img"></svg>
+          <div class="sky__time">
+            <input type="range" id="sky-time" min="0" max="288" step="1" aria-label="الوقت خلال الليل">
+            <output id="sky-time-out"></output>
+          </div>
+          <figcaption class="muted">اسحب الشريط لترى السماء في أي ساعة من الليل. الخريطة كما تراها مستلقيًا تنظر إلى الأعلى ورأسك نحو الشمال: الدائرة الخارجية هي الأفق، والمركز فوق رأسك، والخط المنقط مسار الشمس والكواكب.</figcaption>
+        </figure>
+        <div>
+          <section class="moonbox" id="sky-moon"></section>
+          <h3 class="card__h" id="sky-count">الكواكب الليلة</h3>
+          <ul class="slist" id="sky-list"></ul>
+        </div>
+      </div>
+      <p class="muted">المواقع محسوبة في متصفحك من عناصر مدارات JPL للكواكب وصيغ «التقويم الفلكي» للقمر، وتتطابق مع بيانات المرصد البحري الأمريكي ومنظومة JPL Horizons في حدود دقيقة أو دقيقتين لأوقات الشروق والغروب. «يُرى» تعني أن الكوكب أعلى من 5° فوق الأفق بعد حلول الظلام، وقد تحجبه المباني أو الغبار قرب الأفق.</p>
+    </div>
+  </dialog>
+
+  <!-- لقطة للمشاركة -->
+  <dialog class="dlg dlg--shot" id="tool-shot" aria-labelledby="shot-title">
+    <div class="dlg__inner">
+      <header class="dlg__head">
+        <div><p class="eyebrow">شارك المشهد</p><h2 id="shot-title">لقطتك من أطلس الكواكب</h2></div>
+        <button class="icon-btn dlg__close" type="button" aria-label="إغلاق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </header>
+      <img class="shot__img" id="shot-img" alt="لقطة من المشهد ثلاثي الأبعاد">
+      <div class="card__actions">
+        <button class="btn" id="shot-share" type="button">مشاركة</button>
+        <a class="btn btn--ghost shot__dl" id="shot-dl" download="atlas-planets.png" href="#">تنزيل الصورة</a>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- قائمة الأدوات -->
   <dialog class="dlg dlg--hub" id="tool-tools" aria-labelledby="hub-title">
     <div class="dlg__inner">
       <header class="dlg__head">
@@ -211,10 +264,12 @@
         <button class="icon-btn dlg__close" type="button" aria-label="إغلاق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </header>
       <div class="hub" id="hub">
+        <button class="hub__item" type="button" data-go="sky" style="--c:#9fb4ff"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/><path d="M17 3.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" fill="currentColor" stroke="none"/></svg><b>سماء الليلة</b><span>أي الكواكب تراها الليلة من مدينتك، ومتى وأين تنظر، وطور القمر</span></button>
         <button class="hub__item" type="button" data-go="compare" style="--c:#e8b974"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="14" r="4"/><circle cx="16.5" cy="11.5" r="6.5"/></svg><b>قارن الأحجام</b><span>ضع أي جرمين جنبًا إلى جنب بمقياس حقيقي</span></button>
         <button class="hub__item" type="button" data-go="weight" style="--c:#8fc4e2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l2 12H3z"/><circle cx="12" cy="5" r="2.5"/><path d="M12 13l2.5-2"/></svg><b>كم وزنك؟</b><span>قراءة الميزان على كل كوكب، وارتفاع قفزتك</span></button>
         <button class="hub__item" type="button" data-go="age" style="--c:#c9a2ff"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><b>عمرك على الكواكب</b><span>كم سنة عمرك على المريخ؟ ومتى عيد ميلادك القادم هناك؟</span></button>
         <button class="hub__item" type="button" data-go="real" style="--c:#7fe0b4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 16.5l13-13 4 4-13 13z"/><path d="M7.5 12.5l2 2M10.5 9.5l2 2M13.5 6.5l2 2"/></svg><b>الحجم الحقيقي</b><span>شاهد المجموعة الشمسية بمقياس رسم واحد للأحجام والمسافات</span></button>
+        <button class="hub__item" type="button" data-go="tour" style="--c:#ff9f8a"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/></svg><b>جولة موجّهة</b><span>تنقّل آلي بين الشمس والكواكب مع بطاقة كل جرم</span></button>
         <button class="hub__item" type="button" data-go="light" style="--c:#ffd27a"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="2.6"/><path d="M10 12h11M10 8.2l10-2.7M10 15.8l10 2.7"/></svg><b>رحلة الضوء</b><span>تابع شعاع الشمس وهو يصل إلى كل كوكب</span></button>
       </div>
     </div>

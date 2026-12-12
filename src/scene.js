@@ -95,6 +95,7 @@ export function createScene({ canvas, labelsEl, quality, onSelect, onReady, onPr
   addHit('sun', sunCore, SUN_R * 1.05);
 
   // ── الكواكب وبلوتو ──
+  const sunView = { value: new THREE.Vector3() }; // موضع الشمس في فضاء الكاميرا
   const segs = quality === 'low' ? 40 : 64;
   for (const id of ORBITING_IDS) {
     const b = byId[id];
@@ -109,6 +110,15 @@ export function createScene({ canvas, labelsEl, quality, onSelect, onReady, onPr
     tilt.add(mesh);
 
     if (id === 'earth') {
+      // أضواء المدن: خريطة ليلية تظهر فقط في الجانب المظلم (حسب اتجاه الشمس من كل نقطة)
+      mat.emissiveMap = tex('earth-night');
+      mat.emissive = new THREE.Color(0xffffff);
+      mat.emissiveIntensity = 1.5;
+      mat.onBeforeCompile = (shader) => {
+        shader.uniforms.uSunView = sunView;
+        shader.fragmentShader = 'uniform vec3 uSunView;\n' + shader.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+          { vec3 Ls = normalize(uSunView + vViewPosition); float ndl = dot(normalize(normal), Ls); totalEmissiveRadiance *= smoothstep(0.12, -0.2, ndl); }`);
+      };
       const cloudsMat = new THREE.MeshStandardMaterial({ alphaMap: tex('earth-clouds', false), color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false, roughness: 1 });
       const clouds = new THREE.Mesh(new THREE.SphereGeometry(r * 1.012, segs, segs / 2), cloudsMat);
       tilt.add(clouds);
@@ -400,6 +410,8 @@ export function createScene({ canvas, labelsEl, quality, onSelect, onReady, onPr
     starPoints.position.copy(camera.position);
     starPoints.scale.setScalar(z);
 
+    camera.updateMatrixWorld();
+    sunView.value.set(0, 0, 0).applyMatrix4(camera.matrixWorldInverse);
     renderer.render(scene, camera);
     updateLabels();
     for (const fn of listeners) fn(simMs);
@@ -470,6 +482,19 @@ export function createScene({ canvas, labelsEl, quality, onSelect, onReady, onPr
       el.classList.remove('is-lit');
       void el.offsetWidth;
       el.classList.add('is-lit');
+    },
+    // لقطة: نرسم إطارًا ثم ننسخه فورًا قبل أن يُمسح المخزن المؤقت
+    snapshot() {
+      renderer.render(scene, camera);
+      const c = document.createElement('canvas');
+      c.width = canvas.width; c.height = canvas.height;
+      c.getContext('2d').drawImage(canvas, 0, 0);
+      return c;
+    },
+    labelRects() {
+      const out = [];
+      for (const [id, el] of Object.entries(labels)) if (el.style.opacity === '1') out.push({ id, rect: el.getBoundingClientRect() });
+      return out;
     },
     clearFlash() { for (const el of Object.values(labels)) el.classList.remove('is-lit'); },
   };

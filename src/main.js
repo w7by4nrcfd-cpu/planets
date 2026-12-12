@@ -111,9 +111,9 @@ function closeCard() {
   history.replaceState(null, '', location.pathname);
   document.title = 'أطلس الكواكب — أطلس تفاعلي ثلاثي الأبعاد للمجموعة الشمسية';
 }
-$('#card-close').addEventListener('click', closeCard);
-$('#card-prev').addEventListener('click', (e) => openCard(e.currentTarget.dataset.go));
-$('#card-next').addEventListener('click', (e) => openCard(e.currentTarget.dataset.go));
+$('#card-close').addEventListener('click', () => { stopTour(); closeCard(); });
+$('#card-prev').addEventListener('click', (e) => { stopTour(); openCard(e.currentTarget.dataset.go); });
+$('#card-next').addEventListener('click', (e) => { stopTour(); openCard(e.currentTarget.dataset.go); });
 $('#card-weight').addEventListener('click', () => openTool('weight'));
 $('#card-compare').addEventListener('click', () => {
   if (current) compareState.b = current;
@@ -144,6 +144,7 @@ $('#strip').innerHTML = ALL_IDS.map((id) => `
 $('#strip').addEventListener('click', (e) => {
   const c = e.target.closest('.chip');
   if (!c) return;
+  stopTour();
   if (current === c.dataset.id) closeCard(); else openCard(c.dataset.id);
 });
 
@@ -205,16 +206,21 @@ function onTime(ms) {
 }
 
 // ── الأدوات (نوافذ) ──
-const tools = { compare: $('#tool-compare'), weight: $('#tool-weight'), age: $('#tool-age'), tools: $('#tool-tools') };
+const tools = { compare: $('#tool-compare'), weight: $('#tool-weight'), age: $('#tool-age'), tools: $('#tool-tools'), sky: $('#tool-sky'), shot: $('#tool-shot') };
+let nightSky = null;
 function openTool(name) {
   const dlg = tools[name];
   if (!dlg) return;
   if (name === 'compare') renderCompare();
   if (name === 'weight') renderWeight();
   if (name === 'age') renderAge();
+  if (name === 'sky') {
+    if (nightSky) nightSky.render();
+    else import('./nightsky.js').then(({ initNightSky }) => { nightSky = initNightSky(dlg); nightSky.render(); });
+  }
   for (const d of Object.values(tools)) if (d !== dlg && d.open) d.close();
   if (!dlg.open) dlg.showModal();
-  const navName = name !== 'tools' && matchMedia('(max-width: 959px)').matches ? 'tools' : name;
+  const navName = ['compare', 'weight', 'age'].includes(name) ? 'tools' : name;
   $$('.nav__btn').forEach((b) => b.setAttribute('aria-current', String(b.dataset.tool === navName)));
   history.replaceState(null, '', `#${name}`);
 }
@@ -228,7 +234,8 @@ for (const [name, dlg] of Object.entries(tools)) {
 }
 $$('.nav__btn').forEach((b) => b.addEventListener('click', () => {
   const t = b.dataset.tool;
-  if (t === 'atlas') { Object.values(tools).forEach((d) => d.open && d.close()); if (current) closeCard(); }
+  if (t === 'atlas') {
+    stopTour(); Object.values(tools).forEach((d) => d.open && d.close()); if (current) closeCard(); }
   else openTool(t);
 }));
 
@@ -240,6 +247,7 @@ $('#hub').addEventListener('click', (e) => {
   tools.tools.close();
   if (go === 'real') setRealScale(true);
   if (go === 'light') startJourney();
+  if (go === 'tour') startTour();
 });
 
 // ── مقارنة الأحجام ──
@@ -380,6 +388,7 @@ const J = { on: false, k: 300, elapsed: 0, raf: 0, last: 0, targets: [], wasPaus
 const journeyEl = $('#journey');
 function startJourney() {
   if (!scene) return;
+  stopTour();
   Object.values(tools).forEach((d) => d.open && d.close());
   if (current) closeCard(); else scene.home();
   if (!J.on) { J.wasPaused = scene.paused; togglePause(true); }
@@ -452,6 +461,116 @@ $('#j-speeds').addEventListener('click', (e) => {
   $$('#j-speeds button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
 });
 
+
+// ── الجولة الموجّهة ──
+const TOUR_MS = 9000;
+const tourState = { on: false, i: 0, timer: 0 };
+const tourEl = $('#tour');
+function startTour() {
+  if (!scene) return;
+  Object.values(tools).forEach((d) => d.open && d.close());
+  if (J.on) endJourney();
+  tourState.on = true;
+  tourState.i = 0;
+  document.body.classList.add('touring');
+  tourEl.hidden = false;
+  $('#tour-btn').setAttribute('aria-pressed', 'true');
+  tourStep();
+}
+function tourStep() {
+  clearTimeout(tourState.timer);
+  const id = ALL_IDS[tourState.i];
+  openCard(id);
+  $('#tour-step').textContent = `${fmt(tourState.i + 1)} من ${fmt(ALL_IDS.length)} · ${byId[id].nameAr}`;
+  $('#tour-next').textContent = tourState.i === ALL_IDS.length - 1 ? 'إنهاء' : 'التالي';
+  const bar = $('#tour-bar');
+  bar.classList.remove('is-run');
+  void bar.offsetWidth;
+  bar.style.setProperty('--dur', `${TOUR_MS}ms`);
+  bar.classList.add('is-run');
+  tourState.timer = setTimeout(tourNext, TOUR_MS);
+}
+function tourNext() {
+  if (!tourState.on) return;
+  tourState.i++;
+  if (tourState.i >= ALL_IDS.length) stopTour(true);
+  else tourStep();
+}
+function stopTour(close = false) {
+  if (!tourState.on) return;
+  tourState.on = false;
+  clearTimeout(tourState.timer);
+  tourEl.hidden = true;
+  document.body.classList.remove('touring');
+  $('#tour-btn').setAttribute('aria-pressed', 'false');
+  if (close && current) closeCard();
+}
+$('#tour-btn').addEventListener('click', () => (tourState.on ? stopTour(true) : startTour()));
+$('#tour-next').addEventListener('click', tourNext);
+$('#tour-stop').addEventListener('click', () => stopTour(true));
+
+// ── لقطة للمشاركة ──
+let shotBlob = null;
+async function takeShot() {
+  if (!scene) return;
+  const src = scene.snapshot();
+  const labels = scene.labelRects();
+  const k = Math.min(1, 1600 / Math.max(src.width, src.height));
+  const W = Math.round(src.width * k), H = Math.round(src.height * k);
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  g.drawImage(src, 0, 0, W, H);
+  await document.fonts.ready;
+  const px = W / innerWidth; // نسبة بكسلات اللقطة إلى بكسلات الصفحة
+  g.direction = 'rtl';
+  g.textBaseline = 'middle';
+  // تسميات الأجرام الظاهرة
+  g.font = `500 ${Math.round(12 * px)}px "Plex Arabic", sans-serif`;
+  for (const { id, rect } of labels) {
+    const x = (rect.left + rect.width / 2) * px, y = (rect.top + rect.height / 2) * px;
+    const w = g.measureText(byId[id].nameAr).width + 26 * px, h = 22 * px;
+    g.fillStyle = 'rgba(6,8,16,0.6)';
+    g.beginPath(); g.roundRect(x - w / 2, y - h / 2, w, h, h / 2); g.fill();
+    g.fillStyle = byId[id].color;
+    g.beginPath(); g.arc(x + w / 2 - 10 * px, y, 3 * px, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#eef1f8';
+    g.textAlign = 'center';
+    g.fillText(byId[id].nameAr, x - 3 * px, y);
+  }
+  // شريط العلامة
+  const band = Math.round(Math.max(64, H * 0.11));
+  const grad = g.createLinearGradient(0, H - band * 1.8, 0, H);
+  grad.addColorStop(0, 'rgba(3,4,10,0)'); grad.addColorStop(1, 'rgba(3,4,10,0.92)');
+  g.fillStyle = grad; g.fillRect(0, H - band * 1.8, W, band * 1.8);
+  const pad = band * 0.42;
+  g.textAlign = 'right';
+  g.fillStyle = '#e2c58f';
+  g.font = `700 ${Math.round(band * 0.36)}px "Plex Arabic", sans-serif`;
+  const title = current ? `${byId[current].nameAr} · أطلس الكواكب` : 'أطلس الكواكب';
+  g.fillText(title, W - pad, H - band * 0.62);
+  g.fillStyle = '#b7bfd3';
+  g.font = `400 ${Math.round(band * 0.2)}px "Plex Arabic", sans-serif`;
+  g.fillText(`${dateFmt.format(new Date(scene.date))}${scene.realScale ? ' · بالمقياس الحقيقي' : ''}`, W - pad, H - band * 0.26);
+  g.textAlign = 'left';
+  g.direction = 'ltr';
+  g.fillStyle = '#e2c58f';
+  g.font = `600 ${Math.round(band * 0.22)}px "Plex Arabic", sans-serif`;
+  g.fillText('planets.byyaan.com', pad, H - band * 0.45);
+  const url = c.toDataURL('image/png');
+  $('#shot-img').src = url;
+  $('#shot-dl').href = url;
+  shotBlob = await new Promise((r) => c.toBlob(r, 'image/png'));
+  const file = shotBlob && new File([shotBlob], 'atlas-planets.png', { type: 'image/png' });
+  $('#shot-share').hidden = !(file && navigator.canShare && navigator.canShare({ files: [file] }));
+  openTool('shot');
+}
+$('#shot-btn').addEventListener('click', takeShot);
+$('#shot-share').addEventListener('click', async () => {
+  const file = new File([shotBlob], 'atlas-planets.png', { type: 'image/png' });
+  try { await navigator.share({ files: [file], title: 'أطلس الكواكب', text: 'استكشف المجموعة الشمسية: https://planets.byyaan.com' }); } catch {}
+});
+
 // ── عمرك على الكواكب ──
 const ageInput = $('#age-date');
 ageInput.max = new Date().toISOString().slice(0, 10);
@@ -492,7 +611,7 @@ function renderAge() {
 // ── التوجيه عبر الرابط ──
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));
-  if (tools[h]) openTool(h);
+  if (tools[h] && h !== 'shot') openTool(h);
   else if (byId[h]) openCard(h, { push: false });
 }
 
@@ -518,7 +637,7 @@ async function boot() {
     canvas: $('#scene'),
     labelsEl: $('#labels'),
     quality: detectQuality(),
-    onSelect: (id) => (current === id ? null : openCard(id)),
+    onSelect: (id) => { stopTour(); if (current !== id) openCard(id); },
     onProgress: (p) => { $('#loader-bar').style.transform = `scaleX(${p})`; },
     onReady: () => { loaderEl.classList.add('is-done'); document.body.classList.add('is-ready'); },
   });
@@ -531,7 +650,7 @@ async function boot() {
 
 addEventListener('keydown', (e) => {
   if (e.target.matches('input, select, textarea')) return;
-  if (e.key === 'Escape' && !Object.values(tools).some((d) => d.open)) { if (current) closeCard(); else if (J.on) endJourney(); }
+  if (e.key === 'Escape' && !Object.values(tools).some((d) => d.open)) { if (tourState.on) stopTour(true); else if (current) closeCard(); else if (J.on) endJourney(); }
   if (e.key === ' ' && scene && !Object.values(tools).some((d) => d.open)) { e.preventDefault(); togglePause(); }
   if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && current) {
     // في الواجهة العربية: السهم الأيسر = التالي
