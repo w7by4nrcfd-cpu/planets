@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://planets.byyaan.com/sitemap.xml

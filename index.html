@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>أطلس الكواكب — أطلس تفاعلي ثلاثي الأبعاد للمجموعة الشمسية</title>
+  <meta name="description" content="أطلس تفاعلي عربي ثلاثي الأبعاد للمجموعة الشمسية: الشمس والكواكب الثمانية بخامات حقيقية، بطاقات معلومات موثقة من بيانات ناسا، مقارنة الأحجام، وحاسبة وزنك على كل كوكب.">
+  <meta name="theme-color" content="#04050b">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://planets.byyaan.com/">
+  <link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/img/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ar_AR">
+  <meta property="og:site_name" content="أطلس الكواكب">
+  <meta property="og:title" content="أطلس الكواكب — استكشف المجموعة الشمسية بالأبعاد الثلاثة">
+  <meta property="og:description" content="الشمس والكواكب الثمانية بخامات حقيقية وبيانات موثقة من ناسا، مع أدوات تفاعلية لمقارنة الأحجام وحساب وزنك على كل كوكب.">
+  <meta property="og:url" content="https://planets.byyaan.com/">
+  <meta property="og:image" content="https://planets.byyaan.com/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="assets/fonts/plex-arabic-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/plex-arabic-semibold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="modulepreload" href="assets/js/app.js">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"أطلس الكواكب","url":"https://planets.byyaan.com/","inLanguage":"ar","description":"أطلس تفاعلي ثلاثي الأبعاد للمجموعة الشمسية بالعربية"}</script>
+</head>
+<body>
+  <a class="skip" href="#strip">تخطَّ إلى قائمة الكواكب</a>
+
+  <header class="top">
+    <a class="brand" href="./" aria-label="أطلس الكواكب — الرئيسية">
+      <svg class="brand__mark" viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="20" r="5.5" fill="url(#g1)"/>
+        <ellipse cx="20" cy="20" rx="17" ry="7" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".55" transform="rotate(-24 20 20)"/>
+        <circle cx="34.6" cy="13.3" r="2.4" fill="#cfe3ff"/>
+        <defs><radialGradient id="g1"><stop offset="0" stop-color="#fff3d1"/><stop offset=".6" stop-color="#ffbf5e"/><stop offset="1" stop-color="#ff8a2a"/></radialGradient></defs>
+      </svg>
+      <span class="brand__text"><b>أطلس الكواكب</b><small>المجموعة الشمسية بالأبعاد الثلاثة</small></span>
+    </a>
+    <nav class="nav" aria-label="التنقل الرئيسي">
+      <button class="nav__btn" type="button" data-tool="atlas" aria-current="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.6" fill="currentColor"/><circle cx="12" cy="12" r="8.5"/><circle cx="18" cy="6" r="1.8" fill="currentColor"/></svg><span>الأطلس</span></button>
+      <button class="nav__btn" type="button" data-tool="compare" aria-current="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="14" r="4"/><circle cx="16.5" cy="11.5" r="6.5"/></svg><span>قارن الأحجام</span></button>
+      <button class="nav__btn" type="button" data-tool="weight" aria-current="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l2 12H3z"/><circle cx="12" cy="5" r="2.5"/><path d="M12 13l2.5-2"/></svg><span>كم وزنك؟</span></button>
+      <a class="nav__btn" href="sources.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h6M14 4v5h5"/></svg><span>المصادر</span></a>
+    </nav>
+  </header>
+
+  <main class="stage" id="main">
+    <h1 class="sr-only">أطلس الكواكب: أطلس تفاعلي ثلاثي الأبعاد للمجموعة الشمسية</h1>
+    <canvas id="scene" aria-label="مشهد ثلاثي الأبعاد للمجموعة الشمسية. اسحب للتدوير وقرّب بإصبعين أو بعجلة الفأرة، واضغط على أي كوكب لعرض بطاقته." role="img"></canvas>
+    <div id="labels" class="labels"></div>
+    <p class="hint" id="hint">اسحب للتدوير · قرّب بإصبعين · اضغط على كوكب</p>
+    <p class="scale-note">الأحجام والمسافات غير متناسبة للعرض · المواقع محسوبة لتاريخ المحاكاة</p>
+
+    <div class="dock">
+      <section class="time" aria-label="التحكم في الزمن">
+        <div class="time__row">
+          <button id="play" class="icon-btn icon-btn--primary" type="button" aria-pressed="true" aria-label="إيقاف الزمن مؤقتًا">
+            <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+            <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5v14L6 12z" fill="currentColor"/></svg>
+          </button>
+          <div class="time__date" aria-live="polite"><b id="sim-date">—</b><small id="sim-delta">اليوم</small></div>
+          <button id="reverse" class="icon-btn" type="button" aria-pressed="false" aria-label="عكس اتجاه الزمن" title="عكس اتجاه الزمن">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>
+          </button>
+          <button id="now" class="pill" type="button">الآن</button>
+        </div>
+        <div class="speeds" id="speeds" role="group" aria-label="سرعة الزمن"></div>
+      </section>
+      <nav class="strip" id="strip" aria-label="الكواكب"></nav>
+    </div>
+
+    <aside class="card" id="card" hidden aria-labelledby="card-name">
+      <div class="card__handle" id="card-handle" aria-hidden="true"></div>
+      <header class="card__head">
+        <img id="card-img" class="card__img" src="" alt="" width="120" height="120">
+        <div class="card__titles">
+          <p class="card__kind" id="card-kind"></p>
+          <h2 class="card__name"><span id="card-name"></span> <span class="card__en" id="card-en" lang="en" dir="ltr"></span></h2>
+          <p class="card__tag" id="card-tag"></p>
+        </div>
+        <button class="icon-btn card__close" id="card-close" type="button" aria-label="إغلاق البطاقة">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </header>
+      <div class="card__body" id="card-body">
+        <dl class="stats" id="card-stats"></dl>
+        <h3 class="card__h">حقائق مدهشة</h3>
+        <ul class="facts" id="card-facts"></ul>
+        <div class="card__actions">
+          <button class="btn" id="card-compare" type="button">قارنه بغيره</button>
+          <button class="btn btn--ghost" id="card-weight" type="button">كم وزني هناك؟</button>
+        </div>
+        <p class="card__src">البيانات: <a href="sources.html">صحيفة حقائق الكواكب – ناسا</a></p>
+      </div>
+      <footer class="card__nav">
+        <button class="pill" id="card-prev" type="button"><span aria-hidden="true">→</span> السابق</button>
+        <button class="pill" id="card-next" type="button">التالي <span aria-hidden="true">←</span></button>
+      </footer>
+    </aside>
+
+    <div class="loader" id="loader" role="status">
+      <div class="loader__orb" aria-hidden="true"></div>
+      <p>جارٍ تحميل المجموعة الشمسية…</p>
+      <div class="loader__track"><i id="loader-bar"></i></div>
+    </div>
+  </main>
+
+  <!-- أداة: مقارنة الأحجام -->
+  <dialog class="dlg" id="tool-compare" aria-labelledby="cmp-title">
+    <div class="dlg__inner">
+      <header class="dlg__head">
+        <div><p class="eyebrow">أداة تفاعلية</p><h2 id="cmp-title">مقارنة أحجام الكواكب</h2></div>
+        <button class="icon-btn dlg__close" type="button" aria-label="إغلاق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </header>
+      <div class="cmp__pick">
+        <label><span>الجرم الأول</span><select id="cmp-a"></select></label>
+        <button class="icon-btn" id="cmp-swap" type="button" aria-label="تبديل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg></button>
+        <label><span>الجرم الثاني</span><select id="cmp-b"></select></label>
+      </div>
+      <div class="cmp__stage" id="cmp-stage"></div>
+      <ul class="cmp__facts" id="cmp-facts"></ul>
+      <section class="lineup-wrap" aria-labelledby="lineup-title">
+        <div class="lineup-head">
+          <h3 id="lineup-title">الكواكب الثمانية بمقياس واحد</h3>
+          <label class="switch"><input type="checkbox" id="cmp-sun"><span>أظهر الشمس</span></label>
+        </div>
+        <div class="lineup" id="lineup"></div>
+        <p class="muted">الأقطار الاستوائية بمقياس رسم حقيقي. اضغط على أي كوكب لمقارنته.</p>
+      </section>
+    </div>
+  </dialog>
+
+  <!-- أداة: كم وزنك -->
+  <dialog class="dlg" id="tool-weight" aria-labelledby="w-title">
+    <div class="dlg__inner">
+      <header class="dlg__head">
+        <div><p class="eyebrow">أداة تفاعلية</p><h2 id="w-title">كم وزنك على كل كوكب؟</h2></div>
+        <button class="icon-btn dlg__close" type="button" aria-label="إغلاق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </header>
+      <div class="w__input">
+        <label for="w-input">وزنك على الأرض</label>
+        <div class="w__field"><input id="w-input" type="number" inputmode="decimal" min="1" max="500" step="0.5" value="70"><span>كغ</span></div>
+        <input id="w-range" type="range" min="1" max="200" step="0.5" value="70" aria-label="وزنك على الأرض بالكيلوغرام">
+      </div>
+      <ul class="wlist" id="w-list"></ul>
+      <p class="w__sun" id="w-sun"></p>
+      <p class="muted">كتلتك لا تتغير، لكن قراءة الميزان تتناسب مع الجاذبية السطحية (القراءة = وزنك على الأرض × جاذبية الكوكب ÷ 9.8). للكواكب العملاقة والشمس لا يوجد سطح صلب، فالقيمة محسوبة عند مستوى ضغط 1 بار. قيم الجاذبية من صحيفة حقائق ناسا.</p>
+    </div>
+  </dialog>
+
+  <noscript><p class="noscript">يحتاج أطلس الكواكب إلى تفعيل JavaScript. يمكنك زيارة <a href="sources.html">صفحة المصادر</a>.</p></noscript>
+  <script type="module" src="assets/js/app.js"></script>
+</body>
+</html>
